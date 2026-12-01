@@ -46,3 +46,39 @@ export async function updateDevcontainerContext() {
     await hasDevcontainerConfig(getWorkspaceFolder()),
   );
 }
+
+export const DEFAULT_DOCKER_PATH = "docker";
+
+// Path or name of the Docker-compatible CLI (e.g. `podman`), from the `dev-containers-oss.dockerPath` setting.
+export function getDockerPath(): string {
+  const value = workspace
+    .getConfiguration(EXTENSION_ID)
+    .get<string>("dockerPath", DEFAULT_DOCKER_PATH);
+  return value.trim() || DEFAULT_DOCKER_PATH;
+}
+
+// Path or name of the Docker Compose-compatible CLI (e.g. `podman-compose`), from the `dev-containers-oss.dockerComposePath` setting.
+export function getDockerComposePath(): string {
+  const value = workspace
+    .getConfiguration(EXTENSION_ID)
+    .get<string>("dockerComposePath", "");
+  return value.trim();
+}
+
+// Where a quoted value will be parsed:
+// - "sh": a POSIX shell script (e.g. the WSL availability check). Single quotes, nothing expands.
+// - "ssh": an ssh_config `ProxyCommand`, which ssh hands to the platform shell (cmd.exe on
+//   Windows, where single quotes don't work). Double quotes, and backslashes stay literal so
+//   Windows paths survive.
+export type QuoteStyle = "sh" | "ssh";
+
+// Quote a value for a command line, only when it needs it, so simple words like the default `docker` stay untouched.
+export function quote(value: string, style: QuoteStyle): string {
+  const safe = style === "ssh" ? /^[\w./:\\+@%=-]+$/u : /^[\w./:+@%=-]+$/u;
+  if (safe.test(value)) {
+    return value;
+  }
+  return style === "ssh"
+    ? `"${value.replaceAll('"', String.raw`\"`)}"`
+    : `'${value.replaceAll("'", String.raw`'\''`)}'`;
+}
