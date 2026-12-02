@@ -9,7 +9,7 @@ import {
   DEFAULT_DOCKER_PATH,
   getDockerComposePath,
   getDockerPath,
-  quote,
+  quoteCliArgument,
 } from "./utilities.ts";
 import type {
   BuildOptions,
@@ -91,7 +91,7 @@ async function runCliCapture(
       {
         quiet: true,
         input: [
-          `for tool in ${quote(dockerPath, "sh")} curl; do`,
+          `for tool in ${quoteCliArgument(dockerPath, "sh")} curl; do`,
           '  if ! command -v "$tool" >/dev/null 2>&1; then',
           String.raw`    printf "%s\n" "$tool"`,
           "  fi",

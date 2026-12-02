@@ -29,7 +29,7 @@
     "@playwright/test": "^1.65.1",
     "@s-h-a-d-o-w/oxlint-config": "^1.11.3",
     "@types/node": "^26.6.11",
-    "@types/vscode": "1.146.0",
+    "@types/vscode": "1.125.0",
     "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.2",
     "husky": "^9.1.7",

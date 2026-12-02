@@ -72,8 +72,8 @@ export function getDockerComposePath(): string {
 //   Windows paths survive.
 export type QuoteStyle = "sh" | "ssh";
 
-// Quote a value for a command line, only when it needs it, so simple words like the default `docker` stay untouched.
-export function quote(value: string, style: QuoteStyle): string {
+// Quote a command line argument. Only when it needs it, so simple words like the default `docker` stay untouched.
+export function quoteCliArgument(value: string, style: QuoteStyle): string {
   const safe = style === "ssh" ? /^[\w./:\\+@%=-]+$/u : /^[\w./:+@%=-]+$/u;
   if (safe.test(value)) {
     return value;

@@ -1,6 +1,6 @@
 import { env, Uri, type WorkspaceFolder, type ExtensionContext } from "vscode";
 import { EXTENSION_ID } from "./constants";
-import { getDockerPath, quote } from "./utilities.ts";
+import { getDockerPath, quoteCliArgument } from "./utilities.ts";
 
 export type WslLocation = { distro: string; linuxPath: string };
 
@@ -81,7 +81,7 @@ export function buildDockerCommand(argv: string[]): {
 
 // For embedding in an SSH ProxyCommand (which is parsed and executed by SSH, not spawned by us).
 export function buildDockerCommandLinePrefix(): string {
-  const dockerPath = quote(getDockerPath(), "ssh");
+  const dockerPath = quoteCliArgument(getDockerPath(), "ssh");
   return currentDistro
     ? `wsl.exe -d ${currentDistro} ${dockerPath}`
     : dockerPath;
