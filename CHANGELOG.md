@@ -1,5 +1,9 @@
 (Only changes that are likely meaningful for users are listed here.)
 
+## v1.5.0
+
+- Add support for `dockerPath` and `dockerComposePath` settings.
+
 ## v1.4.0
 
 - Add option for disabling creation/use of lockfiles.
