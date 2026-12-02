@@ -85,7 +85,7 @@ export async function showHandoffLogIfPresent(): Promise<void> {
 
 // Recover the container id that Open-Remote-SSH tunnels through, from the ProxyCommand
 // line of the host alias block in ~/.ssh/config. We write that block ourselves in
-// ensureSshConfigHostAlias, so the `docker exec ... <containerId> /usr/sbin/sshd` form
+// ensureSshConfigHostAlias, so the `<docker> exec ... <containerId> /usr/sbin/sshd` form
 // is stable and can be parsed back out.
 function getContainerIdFromSshConfig(hostAlias: string): string | undefined {
   const sshConfigPath = path.join(getHomeDir(), ".ssh", "config");
@@ -106,7 +106,7 @@ function getContainerIdFromSshConfig(hostAlias: string): string | undefined {
     return undefined;
   }
   const proxyMatch =
-    /ProxyCommand\s+.*?docker\s+exec\s+.*?\s(?<containerId>\S+)\s+\/usr\/sbin\/sshd/u.exec(
+    /ProxyCommand\s+.*?\sexec\s+.*?\s(?<containerId>\S+)\s+\/usr\/sbin\/sshd/u.exec(
       block,
     );
   return proxyMatch?.groups?.["containerId"];

@@ -5,6 +5,12 @@ import { runCommandCapture } from "./runCommands.ts";
 import { getLog } from "./log.ts";
 import { EXTENSION_ID } from "./constants.ts";
 import { parseWslInfo, setWslDistroFromPath } from "./wsl.ts";
+import {
+  DEFAULT_DOCKER_PATH,
+  getDockerComposePath,
+  getDockerPath,
+  quote,
+} from "./utilities.ts";
 import type {
   BuildOptions,
   DevcontainerCustomizations,
@@ -58,11 +64,25 @@ function buildWslCliInvocation(
   };
 }
 
+// Tell the dev container CLI which Docker / Docker Compose binaries to use.
+function getDockerCliArgs(): string[] {
+  const dockerPath = getDockerPath();
+  const composePath = getDockerComposePath();
+  return [
+    ...(dockerPath === DEFAULT_DOCKER_PATH
+      ? []
+      : ["--docker-path", dockerPath]),
+    ...(composePath ? ["--docker-compose-path", composePath] : []),
+  ];
+}
+
 async function runCliCapture(
   ctx: ExtensionContext,
-  args: string[],
+  rawArgs: string[],
   { cwd, quiet = true }: { cwd?: string; quiet?: boolean },
 ): Promise<{ stdout: string; stderr: string; code: number }> {
+  const args = [...rawArgs, ...getDockerCliArgs()];
+  const dockerPath = getDockerPath();
   const wslInfo = cwd ? parseWslInfo(cwd) : undefined;
   if (wslInfo) {
     const { code, stdout } = await runCommandCapture(
@@ -71,7 +91,7 @@ async function runCliCapture(
       {
         quiet: true,
         input: [
-          "for tool in docker curl; do",
+          `for tool in ${quote(dockerPath, "sh")} curl; do`,
           '  if ! command -v "$tool" >/dev/null 2>&1; then',
           String.raw`    printf "%s\n" "$tool"`,
           "  fi",
@@ -84,10 +104,20 @@ async function runCliCapture(
         "Could not check Docker and curl availability in your WSL installation.",
       );
     }
-    const missing = stdout.trim().split(/\s+/u).filter(Boolean);
+    const missing = stdout
+      .split(/\r?\n/u)
+      .map((line) => line.trim())
+      .filter(Boolean);
     if (missing.length > 0) {
       const tools = missing
-        .map((tool) => (tool === "docker" ? "Docker" : tool))
+        .map((tool) => {
+          if (tool !== dockerPath) {
+            return tool;
+          }
+          return dockerPath === DEFAULT_DOCKER_PATH
+            ? "Docker"
+            : `Docker CLI (${dockerPath})`;
+        })
         .join(" and ");
       throw new Error(
         `${tools} ${missing.length > 1 ? "aren't" : "isn't"} available in your WSL installation.`,
