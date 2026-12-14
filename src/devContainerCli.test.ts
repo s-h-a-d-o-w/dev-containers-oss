@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { ExtensionContext, Uri } from "vscode";
+import { type ExtensionContext, Uri } from "vscode";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { runCommandCapture } from "./runCommands.ts";
 import { devcontainerUp } from "./devContainerCli.ts";
@@ -15,6 +15,7 @@ vi.mock(import("vscode"), () => ({
     }),
   },
   Uri: {
+    file: (fsPath: string) => ({ fsPath }),
     joinPath: (uri: Uri, ...parts: string[]) => ({
       fsPath: path.join(uri.fsPath, ...parts),
     }),
@@ -28,7 +29,7 @@ vi.mock(import("./runCommands.ts"), () => ({
 }));
 
 const context = {
-  extensionUri: { fsPath: path.resolve(import.meta.dirname, "..") },
+  extensionUri: Uri.file(path.resolve(import.meta.dirname, "..")),
 } as ExtensionContext;
 const workspacePath = String.raw`\\wsl.localhost\Debian\home\user\project`;
 
