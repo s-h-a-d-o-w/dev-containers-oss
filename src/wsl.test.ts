@@ -18,6 +18,7 @@ describe("wsl path routing", () => {
       "wsl+Ubuntu-24.04",
       "/home/user/my project",
     );
+
     expect(hostPath).toBe(
       String.raw`\\wsl.localhost\Ubuntu-24.04\home\user\my project`,
     );
@@ -37,11 +38,14 @@ describe("wsl path routing", () => {
   it("docker uses the distro from the Remote-WSL workspace", () => {
     const hostPath = getWslHostPath("wsl+Debian", "/home/user/project");
     setWslDistroFromPath(hostPath!);
+
     expect(buildDockerCommand(["ps"])).toStrictEqual({
       command: "wsl.exe",
       args: ["-d", "Debian", "docker", "ps"],
     });
+
     setWslDistroFromPath("/home/user/project");
+
     expect(buildDockerCommand(["ps"])).toStrictEqual({
       command: "docker",
       args: ["ps"],

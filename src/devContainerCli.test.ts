@@ -52,6 +52,7 @@ describe("wsl CLI dependencies", () => {
         stdout,
         stderr: "",
       });
+
       await expect(devcontainerUp(context, workspacePath)).rejects.toThrow(
         message,
       );
@@ -70,12 +71,15 @@ describe("wsl CLI dependencies", () => {
         }),
         stderr: "",
       });
+
     await expect(devcontainerUp(context, workspacePath)).resolves.toMatchObject(
       { containerId: "container" },
     );
     expect(runCommandCapture).toHaveBeenCalledTimes(2);
+
     const [command, args, options] =
       vi.mocked(runCommandCapture).mock.calls[0]!;
+
     expect(command).toBe("wsl.exe");
     expect(args).toStrictEqual(["-d", "Debian", "sh", "-s"]);
     expect(options.input).toContain("for tool in docker curl; do");
@@ -97,6 +101,7 @@ describe("wsl CLI dependencies", () => {
       stdout: "",
       stderr: "error",
     });
+
     await expect(devcontainerUp(context, workspacePath)).rejects.toThrow(
       "Could not check Docker and curl availability in your WSL installation.",
     );
