@@ -25,6 +25,7 @@ import {
 export { expect } from "@playwright/test";
 
 type TestOptions = {
+  fixture: string;
   release: ReleaseKey;
 };
 
@@ -41,16 +42,21 @@ const additionalArgsByRelease: Record<ReleaseKey, string[]> = {
 };
 
 export const test = base.extend<TestOptions & TestFixtures>({
+  fixture: ["basic", { option: true }],
   release: ["latest", { option: true }],
 
-  workbox: async ({ createTempDir, release }, use) => {
+  workbox: async ({ createTempDir, release, fixture }, use) => {
     const additionalArgs = additionalArgsByRelease[release];
     const defaultCachePath = await createTempDir();
     const userDataPath = path.join(defaultCachePath, "user-data");
-    const fixturePath = path.join(defaultCachePath, "fixture");
-    await fs.promises.cp(path.join(__dirname, "fixture"), fixturePath, {
-      recursive: true,
-    });
+    const cacheFixturePath = path.join(defaultCachePath, "fixture");
+    await fs.promises.cp(
+      path.join(__dirname, "fixtures", fixture),
+      cacheFixturePath,
+      {
+        recursive: true,
+      },
+    );
 
     const codiumPath = await downloadAndUnzipCodium(release);
     console.log(`Using VSCodium from ${codiumPath}`);
@@ -75,7 +81,7 @@ export const test = base.extend<TestOptions & TestFixtures>({
         `--user-data-dir=${userDataPath}`,
         // Logs default to a shared, per-second-timestamped dir in ~/.local/state/VSCodium, which are used for output channels => parallel instances would write to the same output channel.
         `--logsPath=${path.join(userDataPath, "logs")}`,
-        isWindows ? process.env["WSL_FIXTURE_PATH"]! : fixturePath,
+        isWindows ? process.env["WSL_FIXTURE_PATH"]! : cacheFixturePath,
       ],
     });
 

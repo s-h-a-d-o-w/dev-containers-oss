@@ -7,7 +7,7 @@ const isWindows = process.platform === "win32";
 
 for (const release of Object.keys(releases) as (keyof typeof releases)[]) {
   test.describe(release, () => {
-    test.use({ release });
+    test.use({ fixture: "basic", release });
 
     test(`basics - ${release}`, async ({ workbox }) => {
       // Get rid of git popup

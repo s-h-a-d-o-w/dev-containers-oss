@@ -23,13 +23,11 @@ function getPlatformIdentifier(): string {
   if (!["arm64", "x64"].includes(process.arch)) {
     throw new Error(`Unsupported architecture: ${process.arch}`);
   }
-  if (
-    !(
-      process.platform === "linux" ||
-      process.platform === "darwin" ||
-      process.platform === "win32"
-    )
-  ) {
+  if (!(
+    process.platform === "linux" ||
+    process.platform === "darwin" ||
+    process.platform === "win32"
+  )) {
     throw new Error(`Unsupported platform: ${process.platform}`);
   }
 
